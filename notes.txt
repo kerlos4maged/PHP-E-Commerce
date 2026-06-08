@@ -1,0 +1,17 @@
+To add new column into existed table use this command
+
+- ch -> chanagable
+                                ch      ch
+- php .\artisan make:migration (add)_(type_to_users)_table --table=users
+
+---------------------------------------------------------------------
+
+General NOTE:
+
+1. Token Note
+- To Generate New token in login function need to remove previous token
+- $user->tokens()->delete(); -> before generate new one
+- look in Login method in base authentication controller line (79)
+
+2. 
+
