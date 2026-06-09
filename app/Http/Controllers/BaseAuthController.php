@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Auth;
+namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
@@ -30,8 +30,9 @@ abstract class BaseAuthController extends Controller
                 'role' => $this->getRole(), // this is the only difference between Customer and Admin controllers, so we will implement it in the BaseAuthController and override it in the child controllers
             ]);
 
-            $user->sendEmailVerificationNotification();
+            $user->assignRole($this->getRole());
 
+            $user->sendEmailVerificationNotification();
             $Token = $user->createToken(
                 'auth_token',
                 ['*'],

@@ -1,27 +1,28 @@
 <?php
 
-use App\Http\Controllers\Auth\DeliveryAuthenticationController;
+use App\Http\Controllers\admin\AdminAuthenticationController;
+use Illuminate\Support\Facades\Route;
 
-Route::prefix('v1/Admin/auth')->group(function () {
+Route::prefix('v1/admin/auth')->group(function () {
 
-    Route::post('/login', [DeliveryAuthenticationController::class, 'Login']);
+    Route::post('/login', [AdminAuthenticationController::class, 'Login']);
 
-    Route::post('/forgot-password', [DeliveryAuthenticationController::class, 'ForgetPassword']);
+    Route::post('/forgot-password', [AdminAuthenticationController::class, 'ForgetPassword']);
 
-    Route::post('/reset-forget-password', [DeliveryAuthenticationController::class, 'ResetForgetPassword'])
+    Route::post('/reset-forget-password', [AdminAuthenticationController::class, 'ResetForgetPassword'])
         ->name('password.reset');
 
     Route::middleware(['auth:sanctum', 'isAdmin'])->group(function () {
 
-        Route::get('/logout', [DeliveryAuthenticationController::class, 'Logout']);
+        Route::get('/logout', [AdminAuthenticationController::class, 'Logout']);
 
-        Route::get('/user', [DeliveryAuthenticationController::class, 'User']);
+        Route::get('/user', [AdminAuthenticationController::class, 'User']);
 
-        Route::get('/email/verify/{id}/{hash}', [DeliveryAuthenticationController::class, 'verifyEmailConfirm'])
+        Route::get('/email/verify/{id}/{hash}', [AdminAuthenticationController::class, 'verifyEmailConfirm'])
             ->middleware(['signed'])
             ->name('api.verification.verify');
 
-        Route::get('/refresh', [DeliveryAuthenticationController::class, 'Refresh']);
+        Route::get('/refresh', [AdminAuthenticationController::class, 'Refresh']);
 
     });
 })->middleware('throttle:20,1');

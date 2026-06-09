@@ -1,7 +1,6 @@
 <?php
 
-use App\Http\Controllers\Auth\DeliveryAuthenticationController;
-
+use App\Http\Controllers\delivery\DeliveryAuthenticationController;
 
 Route::prefix('v1/delivery/auth')->group(function () {
 

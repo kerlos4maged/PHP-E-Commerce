@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers\Auth;
+namespace App\Http\Controllers\customer;
 
+use App\Http\Controllers\BaseAuthController;
 use Illuminate\Http\Request;
 
 class CustomerAuthenticationController extends BaseAuthController
