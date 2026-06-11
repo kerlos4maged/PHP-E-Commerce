@@ -10,7 +10,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
-use function Laravel\Prompts\warning;
 
 abstract class BaseAuthController extends Controller
 {
@@ -27,7 +26,7 @@ abstract class BaseAuthController extends Controller
                 'name' => $validated['name'],
                 'email' => $validated['email'],
                 'password' => Hash::make($validated['password']),
-                'role' => $this->getRole(), // this is the only difference between Customer and Admin controllers, so we will implement it in the BaseAuthController and override it in the child controllers
+                'type' => $this->getRole(), // this is the only difference between Customer and Admin controllers, so we will implement it in the BaseAuthController and override it in the child controllers
             ]);
 
             $user->assignRole($this->getRole());
@@ -64,7 +63,6 @@ abstract class BaseAuthController extends Controller
         $user = User::where('email', $validated['email'])->first();
 
         if (!$user || !Hash::check($validated['password'], $user->password)) {
-
             return response()->json([
                 'message' => 'Invalid email or password'
             ], 401);
@@ -72,8 +70,6 @@ abstract class BaseAuthController extends Controller
         }
 
         if ($user->type !== $this->getRole()) {
-            warning('this is user data: ' . $user);
-            warning('Unauthorized access attempt by user ID: ' . $user->id . ' and this is getRole method value: ' . $this->getRole());
             return response()->json(['message' => 'Unauthorized Access'], 403);
         }
 
