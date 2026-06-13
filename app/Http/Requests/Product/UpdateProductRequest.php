@@ -29,6 +29,9 @@ class UpdateProductRequest extends FormRequest
             'stock' => 'sometimes|integer|min:0',
             'sku' => 'sometimes|string|max:255|unique:products,sku,' . $this->route('id'),
             'is_active' => 'sometimes|boolean',
+            'category_ids' => 'sometimes|array',
+            'category_ids.*' => 'exists:categories,id',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ];
     }
 }

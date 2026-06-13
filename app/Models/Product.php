@@ -16,7 +16,8 @@ class Product extends Model
     {
         return SlugOptions::create()
             ->generateSlugsFrom('name')
-            ->saveSlugsTo('slug');
+            ->saveSlugsTo('slug')
+            ->UsingSeparator('-');
     }
 
     protected $fillable = [
@@ -26,7 +27,8 @@ class Product extends Model
         'price',
         'stock',
         'sku',
-        'is_active'
+        'is_active',
+        'image'
     ];
 
     public function inStock()
@@ -34,5 +36,14 @@ class Product extends Model
         return $this->stock > 0;
     }
 
+    public function category()
+    {
+        return $this->belongsToMany(Category::class, 'category_product', 'product_id', 'category_id');
+    }
+
+    public function getImageUrl()
+    {
+        return $this->image ? asset("storage/".$this->image) : null;
+    }
 
 }

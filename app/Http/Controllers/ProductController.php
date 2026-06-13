@@ -8,6 +8,9 @@ use App\Http\Requests\Product\UpdateProductRequest;
 use App\Http\Resources\Product\ProductResponse;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Storage;
+use Str;
 use function Laravel\Prompts\warning;
 
 class ProductController extends Controller
@@ -18,10 +21,15 @@ class ProductController extends Controller
     public function index(Request $request)
     {
 
-        $AllProducts = (new ProductFilter($request))
-            ->apply(Product::query())
-            ->paginate($request->per_page ?? 10);
-        ;
+        // create caching for 1 minute == 60 sec
+        $AllProducts = Cache::remember(
+            'products',
+            60,
+            fn() => (new ProductFilter($request))
+                ->apply(Product::query())
+                ->with(['category'])
+                ->paginate($request->per_page ?? 10)
+        );
 
         return ProductResponse::collection($AllProducts)
             ->additional([
@@ -35,10 +43,27 @@ class ProductController extends Controller
      */
     public function store(ProductRequest $request)
     {
-        //
         $validatedData = $request->validated();
 
+        // check if upload image
+        if ($request->hasFile('image')) {
+            $file = $request->file('image');
+            $extension = $file->getClientOriginalExtension();
+
+            $filename = Str::slug($validatedData['name']) . '-' . time() . '.' . $extension;
+
+            $validatedData['image'] = $file->storeAs('products', $filename, 'public');
+        }
+
+        // شيل category_ids قبل create
+        $categoryIds = $validatedData['category_ids'] ?? [];
+
+        unset($validatedData['category_ids']);
+
         $product = Product::create($validatedData);
+
+        // اربط الـ categories
+        $product->category()->attach($categoryIds);
 
         return new ProductResponse($product);
     }
@@ -50,7 +75,11 @@ class ProductController extends Controller
     {
         //
 
-        $product = Product::find($request->id);
+        $product = Cache::remember(
+            "ProductId_" . $request->id,
+            60,
+            fn() => Product::with(['category'])->find($request->id)
+        );
 
         if (!$product) {
             return response()->json([
@@ -68,7 +97,7 @@ class ProductController extends Controller
      */
     public function update(UpdateProductRequest $request, $id)
     {
-        $product = Product::find($id);
+        $product = Product::with(['category'])->find($id);
 
         if (!$product) {
             return response()->json([
@@ -83,8 +112,22 @@ class ProductController extends Controller
             'price',
             'stock',
             'sku',
+            'category',
             'is_active',
         ]));
+
+        if ($request->hasFile('image')) {
+            if ($product->image && Storage::disk('public')->exists($product->image)) {
+                Storage::disk('public')->delete($product->image);
+            }
+            $file = $request->file('image');
+
+            $extension = $file->getClientOriginalExtension();
+
+            $filename = Str::slug($product['name']) . '-' . time() . '.' . $extension;
+
+            $product->image = $file->storeAs('products', $filename, 'public');
+        }
 
         return (new ProductResponse($product))->additional([
             'status' => 'success',
@@ -97,7 +140,12 @@ class ProductController extends Controller
      */
     public function destroy($id)
     {
-        $product = Product::findOrFail($id);
+        $product = Product::with(['category'])->findOrFail($id);
+
+        if ($product->image) {
+            Storage::disk('public')->delete($product->image);
+        }
+
         $product->delete(); // ✅ soft delete
 
         return response()->json([
