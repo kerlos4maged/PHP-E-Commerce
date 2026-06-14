@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\base\FaildResponse;
 use App\Filter\ProductFilter;
 use App\Http\Requests\Product\ProductRequest;
 use App\Http\Requests\Product\UpdateProductRequest;
@@ -11,7 +12,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Storage;
 use Str;
-use function Laravel\Prompts\warning;
 
 class ProductController extends Controller
 {
@@ -82,11 +82,12 @@ class ProductController extends Controller
         );
 
         if (!$product) {
-            return response()->json([
-                "status" => "fail",
-                "message" => "Product not found"
-            ], 404);
+            return (new FaildResponse(
+                "Product not found",
+                404
+            ))->response();
         }
+
         return (new ProductResponse($product))->additional([
             "status" => "success",
         ]);
@@ -100,10 +101,10 @@ class ProductController extends Controller
         $product = Product::with(['category'])->find($id);
 
         if (!$product) {
-            return response()->json([
-                'status' => 'fail',
-                'message' => 'Product not found'
-            ], 404);
+            return (new FaildResponse(
+                "Product not found",
+                404
+            ))->response();
         }
 
         $product->update($request->only([
@@ -160,17 +161,17 @@ class ProductController extends Controller
         $product = Product::withTrashed()->find($id);
 
         if (!$product) {
-            return response()->json([
-                'status' => 'fail',
-                'message' => 'Product not found'
-            ], 404);
+            return (new FaildResponse(
+                "Product not found",
+                404
+            ))->response();
         }
 
         if (!$product->trashed()) {
-            return response()->json([
-                'status' => 'fail',
-                'message' => 'Product is not deleted'
-            ], 400);
+            return (new FaildResponse(
+                "Product not found",
+                404
+            ))->response();
         }
 
         $product->restore();
