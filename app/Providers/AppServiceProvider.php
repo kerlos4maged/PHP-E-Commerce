@@ -27,7 +27,7 @@ class AppServiceProvider extends ServiceProvider
             $frontendUrl = config('app.frontend_url');
 
             $verifyUrl = URL::temporarySignedRoute(
-                'api.verification.verify', // route انت هتعمله
+                'api.verification.verify',
                 Carbon::now()->addMinutes(60),
                 [
                     'id' => $notifiable->getKey(),

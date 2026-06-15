@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\base\FaildResponse;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
@@ -38,7 +39,7 @@ abstract class BaseAuthController extends Controller
                 now()->addDays(7)
             )->plainTextToken;
 
-            DB::commit(); // ✅ كل حاجة تمام — احفظ
+            DB::commit();
 
             return response()->json([
                 'message' => 'User registered successfully',
@@ -47,12 +48,9 @@ abstract class BaseAuthController extends Controller
             ], 201);
 
         } catch (\Exception $e) {
-            DB::rollBack(); // ❌ في غلط — امسح كل حاجة
+            DB::rollBack(); 
 
-            return response()->json([
-                'message' => 'Registration failed',
-                'error' => $e->getMessage()
-            ], 500);
+            return (new FaildResponse($e->getMessage(), 500))->response();
         }
     }
 
@@ -63,10 +61,8 @@ abstract class BaseAuthController extends Controller
         $user = User::where('email', $validated['email'])->first();
 
         if (!$user || !Hash::check($validated['password'], $user->password)) {
-            return response()->json([
-                'message' => 'Invalid email or password'
-            ], 401);
-
+            return
+                (new FaildResponse("Invalid email or password", 401))->response();
         }
 
         if ($user->type !== $this->getRole()) {
@@ -103,7 +99,8 @@ abstract class BaseAuthController extends Controller
         $user = auth()->user();
 
         if ($user->type !== $this->getRole()) {
-            return response()->json(['message' => 'Unauthorized Access'], 403);
+            return
+            (new FaildResponse("Unauthorized Access", 403))->response();
         }
 
         return response()->json([
@@ -142,7 +139,8 @@ abstract class BaseAuthController extends Controller
         );
 
         if ($status !== Password::RESET_LINK_SENT) {
-            return response()->json(['message' => 'User not found'], 404);
+            return
+                (new FaildResponse("User not found", 404))->response();
         }
 
         return response()->json(['message' => 'Reset password email sent successfully'], 200);
@@ -165,7 +163,8 @@ abstract class BaseAuthController extends Controller
         );
 
         if ($status !== Password::PASSWORD_RESET) {
-            return response()->json(['message' => 'Invalid or expired token'], 400);
+            return
+                (new FaildResponse("Invalid or expired token", 400))->response();
         }
 
         return response()->json(['message' => 'Password reset successfully'], 200);
@@ -176,11 +175,13 @@ abstract class BaseAuthController extends Controller
         $user = User::findOrFail($id);
 
         if (!hash_equals((string) $hash, sha1($user->getEmailForVerification()))) {
-            return response()->json(['message' => 'Invalid verification link'], 400);
+            return (new FaildResponse("Invalid verification link", 400))->response();
+
         }
 
         if ($user->hasVerifiedEmail()) {
-            return response()->json(['message' => 'Email already verified'], 400);
+            return
+                (new FaildResponse("Email already verified", 400))->response();
         }
 
         $user->markEmailAsVerified();

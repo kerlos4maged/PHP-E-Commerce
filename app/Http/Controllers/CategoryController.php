@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\base\FaildResponse;
 use App\Http\Requests\Category\CategoryRequest;
 use App\Http\Requests\Category\UpdateCategoryRequest;
 use App\Http\Resources\Category\CategoryResource;
@@ -53,10 +54,10 @@ class CategoryController extends Controller
         $category = Category::with(['parent', 'products'])->find($id);
 
         if (!$category) {
-            return response()->json([
-                "status" => "faild",
-                "message" => "category not found",
-            ], 404);
+            return (new FaildResponse(
+                "Category not found",
+                404
+            ))->response();
         }
 
         return (new CategoryResource($category))->additional(
@@ -77,10 +78,10 @@ class CategoryController extends Controller
         $categoryItem = Category::with(['parent', 'products'])->find($id);
 
         if (!$categoryItem) {
-            return response()->json([
-                "status" => "Faild",
-                "message" => "category not found",
-            ], 404);
+            return (new FaildResponse(
+                "Category not found",
+                404
+            ))->response();
         }
 
 
@@ -109,11 +110,12 @@ class CategoryController extends Controller
         $category = Category::find($id);
 
         if (!$category) {
-            return response()->json([
-                "status" => "faild",
-                "message" => "category not found"
-            ], 404);
+            return (new FaildResponse(
+                "Category not found",
+                404
+            ))->response();
         }
+        
         // tech -> pc -> gamming -> headphone-gamming
         foreach ($category->children as $child) {
             $child->parent_id = $category->parent_id;

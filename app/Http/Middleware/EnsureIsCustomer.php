@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\base\FaildResponse;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -16,7 +17,7 @@ class EnsureIsCustomer
     public function handle(Request $request, Closure $next): Response
     {
         if (!request()->user() || !request()->user()->isCustomer()) {
-            return response()->json(['message' => 'Unauthorized. Customer access required.'], 403);
+            return (new FaildResponse("Unauthorized.", 403))->response();
         }
         return $next($request);
     }

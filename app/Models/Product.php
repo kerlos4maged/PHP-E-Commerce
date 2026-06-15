@@ -31,9 +31,9 @@ class Product extends Model
         'image'
     ];
 
-    public function inStock()
+    public function inStock($value)
     {
-        return $this->stock > 0;
+        return $this->stock > 0 && $this->stock >= $value;
     }
 
     public function category()
@@ -43,7 +43,7 @@ class Product extends Model
 
     public function getImageUrl()
     {
-        return $this->image ? asset("storage/".$this->image) : null;
+        return $this->image ? asset("storage/" . $this->image) : null;
     }
 
 }
