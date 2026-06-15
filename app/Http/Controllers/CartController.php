@@ -6,6 +6,7 @@ use App\base\FaildResponse;
 use App\Http\Requests\Cart\CartRequest;
 use App\Http\Resources\cart\CartResource;
 use App\Models\Cart;
+use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -16,25 +17,39 @@ class CartController extends Controller
      */
     public function index()
     {
-        $cartItems = Cart::with(['product','user'])->paginate(10);
+        $cartItems = Cart::with(['product', 'user'])->paginate(10);
 
         return CartResource::collection($cartItems)->additional([
             "Status" => "Success",
             "Message" => "This is All Carts for All Users."
         ]);
+
     }
 
     public function store(CartRequest $request)
     {
         $validatedData = $request->validated();
 
+        $product = Product::find($validatedData['product_id']);
+
+        if (!$product) {
+            return (new FaildResponse("Product not found", 404))->response();
+        }
+
         $cart = Cart::where('user_id', Auth::id())
             ->where('product_id', $validatedData['product_id'])
             ->first();
 
+        $newQuantity = ($cart ? $cart->quantity : 0) + ($validatedData['quantity'] ?? 1);
+
+        if (!$product->inStock($newQuantity)) {
+            return (new FaildResponse("Product quantity more than stock", 422))->response();
+        }
+
         if ($cart) {
-            $cart->quantity += $validatedData['quantity'] ?? 1;
+            $cart->quantity = $newQuantity;
             $cart->save();
+            $cart->load('product');
 
             return (new CartResource($cart))->additional([
                 'status' => 'success',
@@ -47,6 +62,8 @@ class CartController extends Controller
             'product_id' => $validatedData['product_id'],
             'quantity' => $validatedData['quantity'] ?? 1,
         ]);
+
+        $cart->load('product');
 
         return (new CartResource($cart))->additional([
             'status' => 'success',
@@ -67,40 +84,45 @@ class CartController extends Controller
         }
 
         $totalOfAllProducts = $cart->sum(function ($item) {
-            return number_format($item->product->price * $item->quantity, 2, '.');
+            return $item->product->price * $item->quantity;
         });
+
+        $totalFormatted = number_format($totalOfAllProducts, 2, '.', '');
 
         return CartResource::collection($cart)->additional([
             "status" => "success",
             "message" => "user " . Auth::user()->name . " Cart",
-            "Cart Total" => $totalOfAllProducts
+            "Cart Total" => $totalFormatted
         ]);
     }
 
 
-    public function update(Request $request)
+    public function update(Request $request, $id)
     {
-        //
-
         $request->validate([
             'quantity' => 'required|integer|min:1',
         ]);
 
-        $cart = Cart::where('user_id', Auth::id())->with('product')->first();
+        $cart = Cart::where('user_id', Auth::id())
+            ->where('product_id', $id)
+            ->with('product')
+            ->first();
 
         if (!$cart) {
-            return (new FaildResponse("This is user doesn't have cart", 404))->response();
+            return (new FaildResponse("This product doesn't exist in your cart", 404))->response();
         }
 
-        $cart['quantity'] = $request->quantity;
+        if (!$cart->product->inStock($request->quantity)) {
+            return (new FaildResponse("Insufficient stock", 422))->response();
+        }
+
+        $cart->quantity = $request->quantity;
         $cart->save();
 
-        return (new CartResource($cart))->additional(
-            [
-                "status" => "success",
-                "message" => "update in quantity"
-            ]
-        );
+        return (new CartResource($cart))->additional([
+            'status' => 'success',
+            'message' => 'Quantity updated',
+        ]);
     }
 
 

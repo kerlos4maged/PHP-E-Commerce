@@ -55,14 +55,14 @@ class ProductController extends Controller
             $validatedData['image'] = $file->storeAs('products', $filename, 'public');
         }
 
-        // شيل category_ids قبل create
+        
         $categoryIds = $validatedData['category_ids'] ?? [];
 
         unset($validatedData['category_ids']);
 
         $product = Product::create($validatedData);
 
-        // اربط الـ categories
+        // categories
         $product->category()->attach($categoryIds);
 
         return new ProductResponse($product);
@@ -157,7 +157,7 @@ class ProductController extends Controller
 
     public function restore($id)
     {
-        // ✅ withTrashed عشان يجيب المحذوفين
+        // ✅ withTrashed
         $product = Product::withTrashed()->find($id);
 
         if (!$product) {

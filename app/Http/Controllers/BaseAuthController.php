@@ -39,7 +39,7 @@ abstract class BaseAuthController extends Controller
                 now()->addDays(7)
             )->plainTextToken;
 
-            DB::commit(); // ✅ كل حاجة تمام — احفظ
+            DB::commit();
 
             return response()->json([
                 'message' => 'User registered successfully',
@@ -48,7 +48,7 @@ abstract class BaseAuthController extends Controller
             ], 201);
 
         } catch (\Exception $e) {
-            DB::rollBack(); // ❌ في غلط — امسح كل حاجة
+            DB::rollBack(); 
 
             return (new FaildResponse($e->getMessage(), 500))->response();
         }

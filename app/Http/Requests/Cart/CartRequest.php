@@ -24,9 +24,8 @@ class CartRequest extends FormRequest
     {
         return [
             //
-            'product_id' => "required|exists:products,id",
-            "user_id.*" => "exists:users,id",
-            "quantity" => "nullable|integer|min:1"
+            'product_id' => 'required|integer|exists:products,id',
+            'quantity' => ['nullable', 'integer', 'min:1'],
         ];
     }
     /**
@@ -34,13 +33,12 @@ class CartRequest extends FormRequest
      *
      * @return array
      */
-    public function messages()
-    {
-        return [
-            'product_id.required' => 'product id is required',
-            'product_id.*' => "product id doesn't exist",
-            'user_id.*' => "user id doesn't exist",
-            "quantity" => "must be numeric value"
-        ];
-    }
+    // public function messages()
+    // {
+    //     return [
+    //         'product_id.required' => 'product id is required',
+    //         'product_id.*' => "product id doesn't exist",
+    //         "quantity" => "must be numeric value"
+    //     ];
+    // }
 }
