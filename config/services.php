@@ -42,4 +42,8 @@ return [
         ],
     ],
 
+    'stripe' => [
+        'API_KEY' => env('STRIPE_API_KEY'),
+    ],
+
 ];

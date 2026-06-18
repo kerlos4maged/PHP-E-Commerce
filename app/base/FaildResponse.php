@@ -9,21 +9,13 @@ class FaildResponse
     /**
      * Create a new class instance.
      */
-    private string $innerMessage;
-    private int $ineerStatusCode;
 
-    public function __construct($message, $statusCode)
-    {
-        //
-        $this->innerMessage = $message;
-        $this->ineerStatusCode = $statusCode;
-    }
 
-    public function response(): JsonResponse
+    public static function response($message, $statusCode): JsonResponse
     {
         return response()->json([
             "Status" => "Faild",
-            "Message" => $this->innerMessage
-        ], $this->ineerStatusCode);
+            "Message" => $message
+        ], $statusCode);
     }
 }

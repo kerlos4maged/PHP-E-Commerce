@@ -17,7 +17,7 @@ class EnsureIsDelivery
     public function handle(Request $request, Closure $next): Response
     {
         if (!request()->user() || !request()->user()->isDelivery()) {
-            return (new FaildResponse("Unauthorized.", 403))->response();
+            return FaildResponse::response("Unauthorized.", 403);
 
         }
         return $next($request);

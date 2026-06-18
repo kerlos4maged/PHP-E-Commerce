@@ -48,9 +48,9 @@ abstract class BaseAuthController extends Controller
             ], 201);
 
         } catch (\Exception $e) {
-            DB::rollBack(); 
+            DB::rollBack();
 
-            return (new FaildResponse($e->getMessage(), 500))->response();
+            return FaildResponse::response($e->getMessage(), 500);
         }
     }
 
@@ -61,8 +61,7 @@ abstract class BaseAuthController extends Controller
         $user = User::where('email', $validated['email'])->first();
 
         if (!$user || !Hash::check($validated['password'], $user->password)) {
-            return
-                (new FaildResponse("Invalid email or password", 401))->response();
+            return FaildResponse::response("Invalid email or password", 401);
         }
 
         if ($user->type !== $this->getRole()) {
@@ -99,8 +98,7 @@ abstract class BaseAuthController extends Controller
         $user = auth()->user();
 
         if ($user->type !== $this->getRole()) {
-            return
-            (new FaildResponse("Unauthorized Access", 403))->response();
+            return FaildResponse::response("Unauthorized Access", 403);
         }
 
         return response()->json([
@@ -139,8 +137,7 @@ abstract class BaseAuthController extends Controller
         );
 
         if ($status !== Password::RESET_LINK_SENT) {
-            return
-                (new FaildResponse("User not found", 404))->response();
+            return FaildResponse::response("User not found", 404);
         }
 
         return response()->json(['message' => 'Reset password email sent successfully'], 200);
@@ -163,8 +160,7 @@ abstract class BaseAuthController extends Controller
         );
 
         if ($status !== Password::PASSWORD_RESET) {
-            return
-                (new FaildResponse("Invalid or expired token", 400))->response();
+            return FaildResponse::response("Invalid or expired token", 400);
         }
 
         return response()->json(['message' => 'Password reset successfully'], 200);
@@ -175,13 +171,12 @@ abstract class BaseAuthController extends Controller
         $user = User::findOrFail($id);
 
         if (!hash_equals((string) $hash, sha1($user->getEmailForVerification()))) {
-            return (new FaildResponse("Invalid verification link", 400))->response();
+            return FaildResponse::response("Invalid verification link", 400);
 
         }
 
         if ($user->hasVerifiedEmail()) {
-            return
-                (new FaildResponse("Email already verified", 400))->response();
+            return FaildResponse::response("Email already verified", 400);
         }
 
         $user->markEmailAsVerified();

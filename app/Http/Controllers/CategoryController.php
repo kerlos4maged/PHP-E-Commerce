@@ -54,10 +54,10 @@ class CategoryController extends Controller
         $category = Category::with(['parent', 'products'])->find($id);
 
         if (!$category) {
-            return (new FaildResponse(
+            return FaildResponse::response(
                 "Category not found",
                 404
-            ))->response();
+            );
         }
 
         return (new CategoryResource($category))->additional(
@@ -78,10 +78,10 @@ class CategoryController extends Controller
         $categoryItem = Category::with(['parent', 'products'])->find($id);
 
         if (!$categoryItem) {
-            return (new FaildResponse(
+            return FaildResponse::response(
                 "Category not found",
                 404
-            ))->response();
+            );
         }
 
 
@@ -110,12 +110,12 @@ class CategoryController extends Controller
         $category = Category::find($id);
 
         if (!$category) {
-            return (new FaildResponse(
+            return  FaildResponse::response(
                 "Category not found",
                 404
-            ))->response();
+            );
         }
-        
+
         // tech -> pc -> gamming -> headphone-gamming
         foreach ($category->children as $child) {
             $child->parent_id = $category->parent_id;

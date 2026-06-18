@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\PaymentStatus;
+use App\Enums\OrderStatus;
 use Illuminate\Database\Eloquent\Model;
 
 class Order extends Model
@@ -26,6 +28,14 @@ class Order extends Model
         'payment_status',
         'order_number',
         'notes',
+        'transaction_id',
+        'paid_at'
+    ];
+
+    protected $cast = [
+        'status' => OrderStatus::class,
+        'payment_status' => PaymentStatus::class,
+        'paid_at' => 'datetime'
     ];
 
 
@@ -51,5 +61,39 @@ class Order extends Model
         return $orderNumber;
     }
 
-    
+
+    public function canBeCancelled()
+    {
+        return in_array(
+            $this->status,
+            [
+                OrderStatus::Pending,
+                OrderStatus::Paid
+            ]
+        );
+    }
+
+    public function canAcceptPayment(): bool
+    {
+        return $this->payment_status === PaymentStatus::Pending ||
+            $this->payment_status === PaymentStatus::Failed;
+    }
+
+    public function markAsPaid($transaction_id)
+    {
+        $this->update([
+            'status' => OrderStatus::Paid,
+            'payment_status' => PaymentStatus::Completed,
+            'tranasction_id' => $transaction_id,
+            'paid_at' => now(),
+        ]);
+    }
+
+    public function markAsFaild()
+    {
+        $this->update([
+            'payment_status' => PaymentStatus::Failed,
+        ]);
+    }
+
 }

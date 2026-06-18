@@ -33,7 +33,7 @@ class CartController extends Controller
         $product = Product::find($validatedData['product_id']);
 
         if (!$product) {
-            return (new FaildResponse("Product not found", 404))->response();
+            return FaildResponse::response("Product not found", 404);
         }
 
         $cart = Cart::where('user_id', Auth::id())
@@ -43,7 +43,7 @@ class CartController extends Controller
         $newQuantity = ($cart ? $cart->quantity : 0) + ($validatedData['quantity'] ?? 1);
 
         if (!$product->inStock($newQuantity)) {
-            return (new FaildResponse("Product quantity more than stock", 422))->response();
+            return FaildResponse::response("Product quantity more than stock", 422);
         }
 
         if ($cart) {
@@ -77,10 +77,10 @@ class CartController extends Controller
         $cart = Cart::where('user_id', Auth::id())->with('product')->get();
 
         if (!$cart) {
-            return (new FaildResponse(
+            return FaildResponse::response(
                 "user haven't a cart",
                 400
-            ))->response();
+            );
         }
 
         $totalOfAllProducts = $cart->sum(function ($item) {
@@ -109,11 +109,11 @@ class CartController extends Controller
             ->first();
 
         if (!$cart) {
-            return (new FaildResponse("This product doesn't exist in your cart", 404))->response();
+            return FaildResponse::response("This product doesn't exist in your cart", 404);
         }
 
         if (!$cart->product->inStock($request->quantity)) {
-            return (new FaildResponse("Insufficient stock", 422))->response();
+            return FaildResponse::response("Insufficient stock", 422);
         }
 
         $cart->quantity = $request->quantity;
@@ -132,7 +132,7 @@ class CartController extends Controller
         $cart = Cart::where('user_id', Auth::id())->with('product')->where('product_id', $id)->first();
 
         if (!$cart) {
-            return (new FaildResponse("This product id doesn't exists", 404))->response();
+            return FaildResponse::response("This product id doesn't exists", 404);
         }
 
         $cart->delete();
@@ -148,7 +148,7 @@ class CartController extends Controller
         $cart = Cart::where('user_id', Auth::id())->delete();
 
         if ($cart === 0) {
-            return (new FaildResponse("This user doesn't have cart", 404))->response();
+            return  FaildResponse::response("This user doesn't have cart", 404);
         }
 
         return

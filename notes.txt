@@ -13,5 +13,15 @@ General NOTE:
 - $user->tokens()->delete(); -> before generate new one
 - look in Login method in base authentication controller line (79)
 
-2. 
+2. to use payments with api
 
+- القرار: استخدام SDK مباشر (Paymob/Fawry لمصر، أو Stripe) + Webhook + جدول transactions — وليس Laravel Cashier.
+
+- Cashier مصمم للـ subscriptions ومشاريع Blade/session-based، مش مناسب لـ API-only projects.
+
+3. implode method -> this method used to retreve array
+
+syntax
+    implode('Seperator','your array')
+ex:
+    implode(',',PaymentProvider::values)

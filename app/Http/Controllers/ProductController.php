@@ -55,7 +55,7 @@ class ProductController extends Controller
             $validatedData['image'] = $file->storeAs('products', $filename, 'public');
         }
 
-        
+
         $categoryIds = $validatedData['category_ids'] ?? [];
 
         unset($validatedData['category_ids']);
@@ -82,10 +82,10 @@ class ProductController extends Controller
         );
 
         if (!$product) {
-            return (new FaildResponse(
+            return FaildResponse::response(
                 "Product not found",
                 404
-            ))->response();
+            );
         }
 
         return (new ProductResponse($product))->additional([
@@ -101,10 +101,10 @@ class ProductController extends Controller
         $product = Product::with(['category'])->find($id);
 
         if (!$product) {
-            return (new FaildResponse(
+            return FaildResponse::response(
                 "Product not found",
                 404
-            ))->response();
+            );
         }
 
         $product->update($request->only([
@@ -161,17 +161,17 @@ class ProductController extends Controller
         $product = Product::withTrashed()->find($id);
 
         if (!$product) {
-            return (new FaildResponse(
+            return FaildResponse::response(
                 "Product not found",
                 404
-            ))->response();
+            );
         }
 
         if (!$product->trashed()) {
-            return (new FaildResponse(
+            return FaildResponse::response(
                 "Product not found",
                 404
-            ))->response();
+            );
         }
 
         $product->restore();

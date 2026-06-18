@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\base\FaildResponse;
+use App\Enums\PaymentStatus;
+use App\Enums\OrderStatus;
 use App\Http\Requests\Orders\OrderRequest;
 use App\Http\Resources\Orders\OrderResource;
 use App\Models\Cart;
@@ -31,16 +33,16 @@ class CheckoutController extends Controller
         $userCart = Cart::where('user_id', $currentUser)->with('product')->get();
 
         if ($userCart->isEmpty()) {
-            return (new FaildResponse("This user doesn't have a cart yet", 404))->response();
+            return  FaildResponse::response("This user doesn't have a cart yet", 404);
         }
 
         // 2. Second stock check
         foreach ($userCart as $item) {
             if (!$item->product->inStock($item->quantity)) {
-                return (new FaildResponse(
+                return FaildResponse::response(
                     "Insufficient stock for {$item->product->name}",
                     422
-                ))->response();
+                );
             }
         }
 
@@ -61,12 +63,12 @@ class CheckoutController extends Controller
                 ...$validatedData,
                 'user_id' => $currentUser,
                 'order_number' => Order::generateUniqueOrderNumber(),
-                'status' => 'pending',
+                'status' => OrderStatus::Pending,
                 'subtotal' => $subtotal,
                 'tax' => $tax,
                 'shipping_cost' => $shippingCost,
                 'total' => $total,
-                'payment_status' => 'pending',
+                'payment_status' => PaymentStatus::Pending,
             ]);
 
             //  order_items stock
@@ -109,7 +111,7 @@ class CheckoutController extends Controller
         ;
 
         if ($orders === null) {
-            return (new FaildResponse("Current user doesn't have previous orders", 404))->response();
+            return  FaildResponse::response("Current user doesn't have previous orders", 404);
         }
 
         return OrderResource::collection($orders)->additional([

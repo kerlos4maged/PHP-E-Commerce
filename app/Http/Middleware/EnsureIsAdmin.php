@@ -17,7 +17,7 @@ class EnsureIsAdmin
     public function handle(Request $request, Closure $next): Response
     {
         if (!request()->user() || !request()->user()->isAdmin()) {
-            return (new FaildResponse("Unauthorized.", 403))->response();
+            return  FaildResponse::response("Unauthorized.", 403);
         }
         return $next($request);
     }
